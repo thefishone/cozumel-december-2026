@@ -4896,1065 +4896,6 @@ html[data-theme="dark"] .map-stop-chip.is-selected {
 }
 
   </style>
-  <style data-cozumel-bundle="css/weather.css">
-/* ==========================================================================
-   Cozumel · Island Days · December 23–30, 2026
-   css/weather.css — Island Weather & Sea Conditions Command Deck (#weather-root)
-   Exclusively owned by weather · Uses tokens from css/base.css
-   Full html[data-theme="dark"] ("Sunset Lagoon") & 390px mobile support
-   ========================================================================== */
-
-#weather-root {
-  scroll-margin-top: 88px;
-}
-
-.wx-section {
-  position: relative;
-  padding-block: 48px 52px;
-}
-
-/* --------------------------------------------------------------------------
-   1. SECTION HEADER & CONTROLS (Status Pill, °F/°C Toggle, Refresh)
-   -------------------------------------------------------------------------- */
-.wx-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 24px;
-  margin-bottom: 24px;
-}
-
-.wx-header-copy {
-  max-width: 640px;
-}
-
-.wx-eyebrow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent-coral);
-  flex-shrink: 0;
-}
-
-.wx-header-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.wx-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  box-shadow: var(--shadow-sm);
-  white-space: nowrap;
-}
-
-.wx-status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: var(--accent-gold);
-}
-
-.wx-status-pill--live {
-  background: var(--tint-palm);
-  border-color: rgba(31, 122, 83, 0.28);
-  color: #176644;
-}
-
-.wx-status-pill--live .wx-status-dot {
-  background: #10B981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
-}
-
-html[data-theme="dark"] .wx-status-pill--live {
-  color: #6EE7B7;
-}
-
-.wx-status-pill--cached {
-  background: var(--tint-reef);
-  border-color: rgba(14, 124, 134, 0.26);
-  color: var(--accent-reef);
-}
-
-.wx-status-pill--cached .wx-status-dot {
-  background: var(--accent-reef);
-}
-
-html[data-theme="dark"] .wx-status-pill--cached {
-  color: #6CE0EA;
-}
-
-.wx-status-pill--typical {
-  background: var(--tint-gold);
-  border-color: rgba(200, 138, 30, 0.30);
-  color: #9A660C;
-}
-
-.wx-status-pill--typical .wx-status-dot {
-  background: var(--accent-gold);
-}
-
-html[data-theme="dark"] .wx-status-pill--typical {
-  color: #F8C967;
-}
-
-.wx-unit-toggle {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  gap: 2px;
-}
-
-.wx-unit-btn {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 5px 11px;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  line-height: 1.2;
-  transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.wx-unit-btn:hover {
-  color: var(--text-primary);
-}
-
-.wx-unit-btn.is-active {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-html[data-theme="dark"] .wx-unit-btn.is-active {
-  background: var(--bg-ocean);
-  color: var(--text-on-ocean);
-}
-
-.wx-refresh-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-size: 0.78rem;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-
-.wx-refresh-btn:hover:not(:disabled) {
-  background: var(--bg-subtle);
-  border-color: var(--accent-reef);
-  color: var(--accent-reef);
-}
-
-html[data-theme="dark"] .wx-refresh-btn:hover:not(:disabled) {
-  color: #6CE0EA;
-}
-
-.wx-refresh-btn:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-.wx-refresh-icon {
-  display: inline-block;
-  font-style: normal;
-  font-size: 0.92rem;
-  line-height: 1;
-}
-
-.wx-refresh-btn.is-loading .wx-refresh-icon {
-  animation: wxSpin 0.85s linear infinite;
-}
-
-@keyframes wxSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* --------------------------------------------------------------------------
-   2. LIVE RIGHT-NOW COZUMEL & MARINE BANNER
-   -------------------------------------------------------------------------- */
-.wx-banner {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--bg-ocean-deep) 0%, var(--bg-ocean) 56%, #0E747E 100%);
-  color: var(--text-on-ocean);
-  padding: 26px 28px 20px;
-  box-shadow: var(--shadow-lg);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  margin-bottom: 24px;
-}
-
-html[data-theme="dark"] .wx-banner {
-  background: linear-gradient(135deg, #06181C 0%, #0C3A42 54%, #10555F 100%);
-  border-color: rgba(110, 224, 234, 0.22);
-}
-
-.wx-banner::before {
-  content: "";
-  position: absolute;
-  top: -70px;
-  right: -60px;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 214, 150, 0.16) 0%, rgba(14, 124, 134, 0) 70%);
-  pointer-events: none;
-}
-
-.wx-banner-top {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.35fr);
-  gap: 22px 28px;
-  align-items: center;
-}
-
-.wx-now-primary {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.wx-now-kicker-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.wx-now-kicker {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #9EE5EC;
-}
-
-.wx-now-updated {
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: rgba(247, 251, 251, 0.72);
-}
-
-.wx-now-readout {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.wx-now-icon {
-  font-size: 2.9rem;
-  line-height: 1;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
-  flex-shrink: 0;
-}
-
-.wx-now-temp-group {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.wx-now-temp-line {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.wx-now-temp {
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, 4.4vw, 3.65rem);
-  font-weight: 600;
-  line-height: 0.96;
-  color: #FFFFFF;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.wx-now-condition {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #F7FBFB;
-}
-
-.wx-now-sub {
-  font-size: 0.84rem;
-  color: rgba(247, 251, 251, 0.8);
-}
-
-/* Universal Cozumel Reef & Daylight Chip */
-.wx-reef-chip {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-self: flex-start;
-  padding: 7px 14px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(158, 229, 236, 0.34);
-  color: #F7FBFB;
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.wx-reef-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border-radius: var(--radius-pill);
-  background: rgba(16, 185, 129, 0.28);
-  border: 1px solid rgba(110, 231, 183, 0.45);
-  color: #ECFDF5;
-  font-size: 0.74rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.wx-reef-badge--moderate {
-  background: rgba(200, 138, 30, 0.32);
-  border-color: rgba(248, 201, 103, 0.48);
-  color: #FEF3C7;
-}
-
-.wx-reef-badge--caution {
-  background: rgba(217, 107, 67, 0.36);
-  border-color: rgba(255, 179, 145, 0.52);
-  color: #FFF4EE;
-}
-
-/* 4-Tile Marine & Sky Metrics Grid */
-.wx-metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.wx-metric-tile {
-  padding: 13px 15px;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.wx-metric-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #9EE5EC;
-}
-
-.wx-metric-value {
-  font-size: 1.18rem;
-  font-weight: 700;
-  color: #FFFFFF;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-
-.wx-metric-note {
-  font-size: 0.76rem;
-  color: rgba(247, 251, 251, 0.76);
-  line-height: 1.35;
-}
-
-/* Banner Footer with External Marine Links */
-.wx-banner-footer {
-  position: relative;
-  z-index: 1;
-  margin-top: 20px;
-  padding-top: 15px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-}
-
-.wx-banner-caption {
-  font-size: 0.79rem;
-  color: rgba(247, 251, 251, 0.78);
-  line-height: 1.45;
-}
-
-.wx-marine-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.wx-marine-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 13px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #FFFFFF !important;
-  font-size: 0.77rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
-}
-
-.wx-marine-link:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.45);
-  text-decoration: none;
-  transform: translateY(-1px);
-}
-
-/* --------------------------------------------------------------------------
-   3. TWO-TAB FORECAST DECK
-   -------------------------------------------------------------------------- */
-.wx-deck {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 22px 24px 24px;
-  box-shadow: var(--shadow-md);
-  margin-bottom: 18px;
-}
-
-.wx-deck-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 18px;
-  margin-bottom: 20px;
-}
-
-.wx-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  gap: 4px;
-  max-width: 100%;
-}
-
-.wx-tab-btn {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 7px 15px;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  line-height: 1.25;
-  transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.wx-tab-btn:hover {
-  color: var(--text-primary);
-}
-
-.wx-tab-btn.is-active {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-html[data-theme="dark"] .wx-tab-btn.is-active {
-  background: var(--bg-ocean);
-  color: var(--text-on-ocean);
-}
-
-.wx-horizon-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-}
-
-/* 8-Day Trip Forecast Grid (4x2 on Desktop, 2x4 on Tablet, 1-col on Mobile) */
-.wx-trip-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-
-/* Interactive Trip Day Card (semantic <button>, zero nested buttons!) */
-.wx-day-card {
-  appearance: none;
-  text-align: left;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 11px;
-  padding: 15px 15px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: transform var(--transition-fast), border-color var(--transition-fast),
-              box-shadow var(--transition-fast), background-color var(--transition-fast);
-}
-
-html[data-theme="dark"] .wx-day-card {
-  background: rgba(11, 29, 33, 0.62);
-}
-
-.wx-day-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-reef);
-  box-shadow: var(--shadow-md);
-}
-
-.wx-day-card.is-selected {
-  border-color: var(--accent-reef);
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 2px var(--tint-reef), var(--shadow-md);
-}
-
-html[data-theme="dark"] .wx-day-card.is-selected {
-  border-color: #57CBD5;
-  background: #163339;
-  box-shadow: 0 0 0 2px rgba(87, 203, 213, 0.25), var(--shadow-md);
-}
-
-.wx-day-card.is-buccanos-day {
-  border-color: rgba(217, 107, 67, 0.36);
-}
-
-.wx-day-card.is-buccanos-day.is-selected {
-  border-color: var(--accent-reef);
-}
-
-.wx-day-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.wx-day-date-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.wx-day-dow {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.wx-day-date {
-  font-family: var(--font-display);
-  font-size: 1.24rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.1;
-}
-
-.wx-day-source-tag {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.wx-day-source-tag--live {
-  background: var(--tint-palm);
-  color: #176644;
-  border: 1px solid rgba(31, 122, 83, 0.28);
-}
-
-html[data-theme="dark"] .wx-day-source-tag--live {
-  color: #6EE7B7;
-}
-
-.wx-day-source-tag--typical {
-  background: var(--bg-subtle);
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-}
-
-.wx-day-source-tag--travel {
-  background: var(--tint-sea);
-  color: #1D4ED8;
-  border: 1px solid rgba(37, 99, 235, 0.24);
-}
-
-html[data-theme="dark"] .wx-day-source-tag--travel {
-  color: #93C5FD;
-}
-
-.wx-day-sky {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.wx-day-icon {
-  font-size: 1.85rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.wx-day-temps-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.wx-day-temps {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  font-variant-numeric: tabular-nums;
-}
-
-.wx-day-high {
-  font-size: 1.22rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.1;
-}
-
-.wx-day-low {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.wx-day-cond {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wx-day-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 8px;
-  padding-top: 9px;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
-.wx-day-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wx-day-stat--wide {
-  grid-column: 1 / -1;
-}
-
-.wx-buccanos-sunset {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--tint-coral);
-  border: 1px solid rgba(217, 107, 67, 0.28);
-  color: #A84420;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-html[data-theme="dark"] .wx-buccanos-sunset {
-  color: #FFAD8F;
-}
-
-/* Boat & Reef Suitability Pills */
-.wx-boat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.25;
-  max-width: 100%;
-}
-
-.wx-boat-pill--good {
-  background: var(--tint-palm);
-  border: 1px solid rgba(31, 122, 83, 0.28);
-  color: #176644;
-}
-
-html[data-theme="dark"] .wx-boat-pill--good {
-  color: #6EE7B7;
-}
-
-.wx-boat-pill--moderate {
-  background: var(--tint-gold);
-  border: 1px solid rgba(200, 138, 30, 0.32);
-  color: #9A660C;
-}
-
-html[data-theme="dark"] .wx-boat-pill--moderate {
-  color: #F8C967;
-}
-
-.wx-boat-pill--caution {
-  background: var(--tint-coral);
-  border: 1px solid rgba(217, 107, 67, 0.34);
-  color: #B44822;
-}
-
-html[data-theme="dark"] .wx-boat-pill--caution {
-  color: #FF9C78;
-}
-
-.wx-day-footer {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.74rem;
-}
-
-.wx-day-plan-label {
-  color: var(--text-secondary);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-.wx-day-jump {
-  color: var(--accent-reef);
-  font-weight: 700;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-html[data-theme="dark"] .wx-day-jump {
-  color: #6CE0EA;
-}
-
-/* Tab B: Live Next 7 Days Grid */
-.wx-live7-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(154px, 1fr));
-  gap: 12px;
-}
-
-.wx-live7-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 15px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-canvas);
-}
-
-html[data-theme="dark"] .wx-live7-card {
-  background: rgba(11, 29, 33, 0.62);
-}
-
-.wx-live7-card.is-today {
-  border-color: var(--accent-reef);
-  background: var(--bg-surface);
-  box-shadow: 0 0 0 2px var(--tint-reef);
-}
-
-html[data-theme="dark"] .wx-live7-card.is-today {
-  border-color: #57CBD5;
-  background: #163339;
-}
-
-.wx-live7-offline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 22px;
-  border-radius: var(--radius-md);
-  background: var(--bg-canvas);
-  border: 1px dashed var(--border-strong);
-}
-
-html[data-theme="dark"] .wx-live7-offline {
-  background: rgba(11, 29, 33, 0.55);
-}
-
-.wx-live7-offline-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  max-width: 620px;
-}
-
-.wx-live7-offline-title {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.wx-live7-offline-text {
-  font-size: 0.87rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-/* --------------------------------------------------------------------------
-   4. BOAT-DAY & "EL NORTE" SHUFFLING TIP CALLOUT
-   -------------------------------------------------------------------------- */
-.wx-tip-callout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-left: 4px solid var(--accent-reef);
-  box-shadow: var(--shadow-sm);
-}
-
-html[data-theme="dark"] .wx-tip-callout {
-  border-left-color: #57CBD5;
-}
-
-.wx-tip-body {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  flex: 1 1 420px;
-  min-width: 0;
-}
-
-.wx-tip-icon {
-  font-size: 1.35rem;
-  line-height: 1.2;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.wx-tip-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.wx-tip-title {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.wx-tip-text {
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.wx-tip-text strong {
-  color: var(--text-primary);
-  font-weight: 700;
-}
-
-/* --------------------------------------------------------------------------
-   5. RESPONSIVE BREAKPOINTS (Tablet & 390px Mobile)
-   -------------------------------------------------------------------------- */
-@media (max-width: 1060px) {
-  .wx-banner-top {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-
-  .wx-trip-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 768px) {
-  #weather-root {
-    scroll-margin-top: 72px;
-  }
-
-  .wx-section {
-    padding-block: 36px 40px;
-  }
-
-  .wx-header {
-    margin-bottom: 18px;
-  }
-
-  .wx-banner {
-    padding: 20px 18px 16px;
-    border-radius: var(--radius-md);
-  }
-
-  .wx-deck {
-    padding: 16px 15px 18px;
-    border-radius: var(--radius-md);
-  }
-
-  .wx-deck-bar {
-    margin-bottom: 16px;
-  }
-
-  .wx-tabs {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .wx-tab-btn {
-    padding: 8px 10px;
-    font-size: 0.77rem;
-    text-align: center;
-  }
-
-  .wx-horizon-note {
-    width: 100%;
-    justify-content: center;
-    text-align: center;
-    font-size: 0.75rem;
-  }
-}
-
-@media (max-width: 560px) {
-  .wx-metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-  }
-
-  .wx-metric-tile {
-    padding: 11px 12px;
-  }
-
-  .wx-metric-value {
-    font-size: 1.04rem;
-  }
-
-  .wx-trip-grid {
-    grid-template-columns: 1fr;
-    gap: 11px;
-  }
-
-  .wx-live7-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .wx-header-controls {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .wx-reef-chip {
-    font-size: 0.76rem;
-    padding: 7px 12px;
-  }
-
-  .wx-marine-links {
-    width: 100%;
-  }
-
-  .wx-marine-link {
-    flex: 1 1 auto;
-    justify-content: center;
-  }
-
-  .wx-tip-callout {
-    padding: 14px 15px;
-  }
-}
-
-  </style>
   <style data-cozumel-bundle="css/planner.css">
 /* ==========================================================================
    COZUMEL DECEMBER 2026 — PLANNER, WISH LIST & EL CIELO SHOWDOWN (v2)
@@ -9798,6 +8739,61 @@ html[data-theme="dark"] .bm-dish-card {
   }
 }
 
+/* Compact Wet Wendy's nightly live music preview chip inside planner cards */
+.pl-ww-music-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.72rem;
+  border-radius: 10px;
+  border: 1px solid rgba(14, 124, 134, 0.22);
+  background: rgba(14, 124, 134, 0.06);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.pl-ww-music-chip:hover {
+  background: rgba(14, 124, 134, 0.12);
+  border-color: rgba(14, 124, 134, 0.42);
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .pl-ww-music-chip {
+  background: rgba(44, 181, 189, 0.11);
+  border-color: rgba(44, 181, 189, 0.26);
+}
+
+.pl-ww-music-icon {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+}
+
+.pl-ww-music-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pl-ww-music-text strong {
+  color: var(--accent-teal, #0D5C63);
+}
+
+html[data-theme="dark"] .pl-ww-music-text strong {
+  color: #5ED3D9;
+}
+
+.pl-ww-music-arrow {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
   </style>
   <style data-cozumel-bundle="css/memories-toolkit.css">
 /* ==========================================================================
@@ -11050,6 +10046,7 @@ html[data-theme="dark"] .fx-reset-btn {
 }
 
 @media (max-width: 768px) {
+  #music-root,
   #toolkit-root,
   #memories-root {
     scroll-margin-top: 72px;
@@ -11130,6 +10127,459 @@ html[data-theme="dark"] .fx-reset-btn {
   }
 }
 
+/* --------------------------------------------------------------------------
+   SECTION 04: WET WENDY'S LIVE MUSIC SCHEDULE (#music-root)
+   -------------------------------------------------------------------------- */
+
+#music-root {
+  scroll-margin-top: 88px;
+}
+
+.ww-section {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.ww-header {
+  margin-bottom: 18px;
+}
+
+.ww-venue-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(14, 124, 134, 0.22);
+  background: linear-gradient(135deg, rgba(13, 92, 99, 0.08), rgba(217, 107, 67, 0.08));
+}
+
+html[data-theme="dark"] .ww-venue-banner {
+  border-color: rgba(94, 211, 217, 0.24);
+  background: linear-gradient(135deg, rgba(13, 92, 99, 0.28), rgba(217, 107, 67, 0.16));
+}
+
+.ww-venue-info {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.ww-venue-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ww-venue-icon {
+  font-size: 1.15rem;
+}
+
+.ww-venue-name {
+  margin: 0;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ww-venue-meta,
+.ww-venue-hours {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.ww-venue-hours a {
+  color: var(--accent-teal, #0D5C63);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html[data-theme="dark"] .ww-venue-hours a {
+  color: #6CDCE2;
+}
+
+.ww-venue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ww-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, rgba(16, 42, 46, 0.18));
+  background: var(--bg-surface, #FFFFFF);
+  color: var(--text-primary);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
+  font-size: 0.79rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.ww-action-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-teal, #0D5C63);
+}
+
+.ww-action-btn--primary {
+  background: #0D5C63;
+  border-color: #0D5C63;
+  color: #FAF7F2;
+}
+
+.ww-action-btn--primary:hover {
+  background: #09444A;
+  border-color: #09444A;
+}
+
+.ww-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ww-day-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 15px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle, rgba(16, 42, 46, 0.11));
+  background: var(--bg-surface, #FFFFFF);
+  box-shadow: 0 4px 16px rgba(13, 56, 61, 0.05);
+  min-width: 0;
+}
+
+html[data-theme="dark"] .ww-day-card {
+  background: rgba(16, 38, 43, 0.9);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.ww-day-card--salsa {
+  border-color: rgba(217, 107, 67, 0.4);
+  background: linear-gradient(180deg, rgba(217, 107, 67, 0.06), var(--bg-surface, #FFFFFF) 44%);
+}
+
+html[data-theme="dark"] .ww-day-card--salsa {
+  background: linear-gradient(180deg, rgba(217, 107, 67, 0.16), rgba(16, 38, 43, 0.92) 48%);
+  border-color: rgba(217, 107, 67, 0.45);
+}
+
+.ww-day-card--xmas {
+  border-color: rgba(200, 138, 30, 0.45);
+}
+
+.ww-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle, rgba(16, 42, 46, 0.1));
+}
+
+.ww-card-date {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ww-card-dow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.ww-card-num {
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ww-context-pill {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(14, 124, 134, 0.1);
+  color: #0D5C63;
+  font-size: 0.71rem;
+  font-weight: 600;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="dark"] .ww-context-pill {
+  background: rgba(94, 211, 217, 0.16);
+  color: #7EE4E9;
+}
+
+.ww-sets-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ww-set-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ww-set-row + .ww-set-row {
+  padding-top: 9px;
+  border-top: 1px dashed var(--border-subtle, rgba(16, 42, 46, 0.14));
+}
+
+.ww-set-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 6px;
+}
+
+.ww-set-time {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #B45309;
+}
+
+html[data-theme="dark"] .ww-set-time {
+  color: #F6AD55;
+}
+
+.ww-genre-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle, rgba(16, 42, 46, 0.06));
+  color: var(--text-secondary);
+}
+
+.ww-artist-link,
+.ww-artist-name {
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.24rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.ww-artist-link:hover {
+  color: #0D5C63;
+  text-decoration: underline;
+}
+
+html[data-theme="dark"] .ww-artist-link:hover {
+  color: #6CDCE2;
+}
+
+.ww-highlight-note {
+  font-size: 0.74rem;
+  color: #C2410C;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .ww-highlight-note {
+  color: #FDBA74;
+}
+
+.ww-card-all-link {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle, rgba(16, 42, 46, 0.09));
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #0D5C63;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ww-card-all-link:hover {
+  text-decoration: underline;
+}
+
+html[data-theme="dark"] .ww-card-all-link {
+  color: #6CDCE2;
+  border-top-color: rgba(255, 255, 255, 0.09);
+}
+
+.ww-all-music-bar {
+  margin-top: 18px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(14, 124, 134, 0.22);
+  background: var(--bg-surface, #FFFFFF);
+  box-shadow: 0 4px 16px rgba(13, 56, 61, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html[data-theme="dark"] .ww-all-music-bar {
+  background: rgba(16, 38, 43, 0.92);
+  border-color: rgba(94, 211, 217, 0.22);
+}
+
+.ww-all-music-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.ww-all-music-copy {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.ww-all-music-title {
+  margin: 0 0 3px;
+  font-family: var(--font-display, "Cormorant Garamond", Georgia, serif);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ww-all-music-desc {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.ww-day-jump-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle, rgba(16, 42, 46, 0.14));
+}
+
+.ww-day-jump-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ww-day-jump-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ww-day-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(14, 124, 134, 0.26);
+  background: rgba(14, 124, 134, 0.06);
+  color: #0D5C63;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.ww-day-jump-pill:hover {
+  transform: translateY(-1px);
+  background: #0D5C63;
+  border-color: #0D5C63;
+  color: #FAF7F2;
+}
+
+.ww-day-jump-pill:hover .ww-day-jump-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FAF7F2;
+}
+
+.ww-day-jump-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(14, 124, 134, 0.14);
+  color: #09444A;
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .ww-day-jump-pill {
+  background: rgba(94, 211, 217, 0.12);
+  border-color: rgba(94, 211, 217, 0.28);
+  color: #7EE4E9;
+}
+
+html[data-theme="dark"] .ww-day-jump-pill:hover {
+  background: #0E7C86;
+  border-color: #0E7C86;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .ww-day-jump-count {
+  background: rgba(94, 211, 217, 0.2);
+  color: #C7F5F7;
+}
+
+.ww-source-note {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 1099px) {
+  .ww-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ww-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ww-venue-banner,
+  .ww-all-music-bar {
+    padding: 15px 14px;
+  }
+
+  .ww-action-btn {
+    font-size: 0.76rem;
+    padding: 7px 11px;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -11138,10 +10588,10 @@ html[data-theme="dark"] .fx-reset-btn {
   <main id="app-main">
     <section id="hero-root"></section>
     <section id="map-section-root"></section>
-    <section id="weather-root"></section>
     <section id="planner-root"></section>
     <section id="wishlist-root"></section>
     <section id="elcielo-root"></section>
+    <section id="music-root"></section>
     <section id="toolkit-root"></section>
     <section id="memories-root"></section>
   </main>
@@ -11729,7 +11179,8 @@ html[data-theme="dark"] .fx-reset-btn {
         whatsappPreset: "downtown-san-miguel",
         links: [
           { label: "Plaza Benito Juárez · Downtown Map", url: "https://www.google.com/maps/search/?api=1&query=Plaza+Benito+Juarez+San+Miguel+Cozumel", kind: "map" },
-          { label: "Cozumel Malecón Waterfront Map", url: "https://www.google.com/maps/search/?api=1&query=Malecon+San+Miguel+de+Cozumel", kind: "map" }
+          { label: "Cozumel Malecón Waterfront Map", url: "https://www.google.com/maps/search/?api=1&query=Malecon+San+Miguel+de+Cozumel", kind: "map" },
+          { label: "All Downtown Live Music (Dec 23–30)", url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-23#calendar-day", kind: "official" }
         ]
       },
       {
@@ -12093,13 +11544,184 @@ html[data-theme="dark"] .fx-reset-btn {
         summary: "San Miguel's walkable waterfront Malecón and central Plaza Benito Juárez — penciled in for a relaxed Christmas Day stroll, shopping, and casual bites.",
         links: [
           { label: "Plaza Benito Juárez Map", url: "https://www.google.com/maps/search/?api=1&query=Plaza+Benito+Juarez+San+Miguel+Cozumel", kind: "map" },
-          { label: "Cozumel Malecón Map", url: "https://www.google.com/maps/search/?api=1&query=Malecon+San+Miguel+de+Cozumel", kind: "map" }
+          { label: "Cozumel Malecón Map", url: "https://www.google.com/maps/search/?api=1&query=Malecon+San+Miguel+de+Cozumel", kind: "map" },
+          { label: "All Downtown Live Music (Dec 23–30)", url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-23#calendar-day", kind: "official" }
         ],
         photoIds: ["island-02", "island-12", "sunset-boat"],
         defaultDays: [25],
         whatsappPreset: "downtown-san-miguel"
+      },
+      {
+        id: "wet-wendys",
+        num: 13,
+        name: "Wet Wendy's Margarita House & Live Music",
+        category: "Live Music & Drinks",
+        categoryKey: "dining",
+        color: "#D96B43",
+        lat: 20.5105,
+        lng: -86.9486,
+        isAreaPin: false,
+        driveFromTown: "1 block off Plaza Benito Juárez (5a Av. Norte #53)",
+        cellSignal: "Full 4G / LTE + Wi-Fi",
+        hasCellWarning: false,
+        paymentTip: "Cards & cash accepted; famous giant frozen margaritas, sports bar & nightly live bands (typically 7–11 PM EST).",
+        summary: "Downtown Cozumel's go-to open-air margarita house with live bands every night of our trip (Dec 23–30) — including Wednesday Salsa Night with Latin Clave la Orquesta, Xibalba on Christmas night, Red Eye Saturday, and Dusty Roads Tuesday.",
+        links: [
+          { label: "All Downtown Live Music (Dec 23–30)", url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-23#calendar-day", kind: "official" },
+          { label: "Wet Wendy's Schedule (CozumelMusic)", url: "https://cozumelmusic.com/venues/profile.php?slug=wet-wendys", kind: "official" },
+          { label: "Wet Wendy's Website", url: "https://wetwendys.com/", kind: "official" },
+          { label: "Google Maps", url: "https://www.google.com/maps/search/?api=1&query=Wet+Wendy%27s+Margarita+House+Cozumel", kind: "map" }
+        ],
+        photoIds: ["island-02"],
+        defaultDays: [23, 25, 26, 27, 28, 29],
+        whatsappPreset: "downtown-san-miguel"
       }
     ],
+
+    wetWendysMusic: {
+      venue: "Wet Wendy's Margarita House & Restaurant",
+      address: "5a Avenida Norte #53 (between Av. Juárez & Calle 2 Norte), Downtown San Miguel",
+      hours: "Mon–Sat 9:00 AM–12:00 AM · Sun 11:00 AM–11:00 PM · Live bands nightly (7–11 PM EST)",
+      phone: "+52 987 872 4970",
+      telHref: "tel:+529878724970",
+      websiteUrl: "https://wetwendys.com/",
+      scheduleUrl: "https://cozumelmusic.com/venues/profile.php?slug=wet-wendys",
+      calendarUrl: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-23#calendar-day",
+      allMusicTitle: "All Live Music Downtown & Around Cozumel · Dec 23–30",
+      allMusicSummary: "Browse every live band playing downtown San Miguel & around Cozumel that week — including Woody's Bar & Grill, The Thirsty Cougar, Dick's Dive, 987 Cozumel, Maple Bakehouse, Pepe's, Tony B's, Money Bar & more.",
+      allMusicDays: [
+        { dayNum: 23, label: "Wed 23", showCount: 22, url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-23#calendar-day" },
+        { dayNum: 24, label: "Thu 24", showCount: 22, url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-24#calendar-day" },
+        { dayNum: 25, label: "Fri 25", showCount: 23, url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-25#calendar-day" },
+        { dayNum: 26, label: "Sat 26", showCount: 34, url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-26#calendar-day" },
+        { dayNum: 27, label: "Sun 27", showCount: 22, url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-27#calendar-day" },
+        { dayNum: 28, label: "Mon 28", showCount: 11, url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-28#calendar-day" },
+        { dayNum: 29, label: "Tue 29", showCount: 11, url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-29#calendar-day" },
+        { dayNum: 30, label: "Wed 30", showCount: 22, url: "https://cozumelmusic.com/showcalendar.php?month=2026-12&date=2026-12-30#calendar-day" }
+      ],
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Wet+Wendy%27s+Margarita+House+Cozumel",
+      mapStopId: "wet-wendys",
+      sourceNote: "Live band lineup sourced from CozumelMusic.com for Dec 23–30, 2026 (all times Cozumel local EST). Christmas Eve & Christmas Day set times can shift — tap CozumelMusic.com for same-day updates.",
+      shows: [
+        {
+          dayNum: 23,
+          iso: "2026-12-23",
+          dowShort: "Wed",
+          dateLabel: "Wed, Dec 23",
+          dayTag: "Arrival Night",
+          artist: "Latin Clave la Orquesta",
+          time: "8:00 PM–11:00 PM",
+          shortTime: "8–11 PM",
+          genre: "Live Band · Salsa",
+          highlight: "Wednesday Salsa Night",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=latin-clave-salsa"
+        },
+        {
+          dayNum: 24,
+          iso: "2026-12-24",
+          dowShort: "Thu",
+          dateLabel: "Thu, Dec 24",
+          dayTag: "Christmas Eve · Afternoon",
+          artist: "Leka Litzin",
+          time: "1:00 PM–3:00 PM",
+          shortTime: "1–3 PM",
+          genre: "Solo · Classic Rock & Hits",
+          highlight: "Afternoon Set",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=leka-litzin"
+        },
+        {
+          dayNum: 24,
+          iso: "2026-12-24",
+          dowShort: "Thu",
+          dateLabel: "Thu, Dec 24",
+          dayTag: "Christmas Eve · Night",
+          artist: "Noe & the Classics",
+          time: "8:00 PM–11:00 PM",
+          shortTime: "8–11 PM",
+          genre: "Live Band · Classic Rock",
+          highlight: "Post-Buccanos Nightcap?",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=noe-and-the-classics"
+        },
+        {
+          dayNum: 25,
+          iso: "2026-12-25",
+          dowShort: "Fri",
+          dateLabel: "Fri, Dec 25",
+          dayTag: "Christmas Day",
+          artist: "Xibalba",
+          time: "8:00 PM–11:00 PM",
+          shortTime: "8–11 PM",
+          genre: "Live Band",
+          highlight: "Downtown San Miguel Night",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=xibalba"
+        },
+        {
+          dayNum: 26,
+          iso: "2026-12-26",
+          dowShort: "Sat",
+          dateLabel: "Sat, Dec 26",
+          dayTag: "Saturday Night",
+          artist: "Red Eye",
+          time: "8:30 PM–11:00 PM",
+          shortTime: "8:30–11 PM",
+          genre: "Live Band",
+          highlight: "Weekend Headliner",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=red-eye"
+        },
+        {
+          dayNum: 27,
+          iso: "2026-12-27",
+          dowShort: "Sun",
+          dateLabel: "Sun, Dec 27",
+          dayTag: "Sunday Night",
+          artist: "Doble V",
+          time: "7:00 PM–10:00 PM",
+          shortTime: "7–10 PM",
+          genre: "Live Band",
+          highlight: "Earlier Sunday Set",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=doble-v"
+        },
+        {
+          dayNum: 28,
+          iso: "2026-12-28",
+          dowShort: "Mon",
+          dateLabel: "Mon, Dec 28",
+          dayTag: "Monday Night",
+          artist: "Delirium",
+          time: "8:00 PM–11:00 PM",
+          shortTime: "8–11 PM",
+          genre: "Live Band",
+          highlight: "Monday Live Band",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=delirium"
+        },
+        {
+          dayNum: 29,
+          iso: "2026-12-29",
+          dowShort: "Tue",
+          dateLabel: "Tue, Dec 29",
+          dayTag: "Final Full Island Night",
+          artist: "Dusty Roads",
+          time: "7:00 PM–10:00 PM",
+          shortTime: "7–10 PM",
+          genre: "Country Music",
+          highlight: "Country Night",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=dusty-roads"
+        },
+        {
+          dayNum: 30,
+          iso: "2026-12-30",
+          dowShort: "Wed",
+          dateLabel: "Wed, Dec 30",
+          dayTag: "Departure Day",
+          artist: "Latin Clave la Orquesta",
+          time: "8:00 PM–11:00 PM",
+          shortTime: "8–11 PM",
+          genre: "Live Band · Salsa",
+          highlight: "Wednesday Salsa Night",
+          artistUrl: "https://cozumelmusic.com/artists/profile.php?slug=latin-clave-salsa"
+        }
+      ]
+    },
 
     buccanosMenu: {
       venue: "Buccanos at Night",
@@ -12758,7 +12380,6 @@ html[data-theme="dark"] .fx-reset-btn {
     "css/base.css",
     "css/transit-hero.css",
     "css/map.css",
-    "css/weather.css",
     "css/planner.css",
     "css/memories-toolkit.css"
   ];
@@ -12924,10 +12545,10 @@ html[data-theme="dark"] .fx-reset-btn {
       '  <main id="app-main">',
       '    <section id="hero-root"></section>',
       '    <section id="map-section-root"></section>',
-      '    <section id="weather-root"></section>',
       '    <section id="planner-root"></section>',
       '    <section id="wishlist-root"></section>',
       '    <section id="elcielo-root"></section>',
+      '    <section id="music-root"></section>',
       '    <section id="toolkit-root"></section>',
       '    <section id="memories-root"></section>',
       "  </main>",
@@ -15327,7 +14948,7 @@ html[data-theme="dark"] .fx-reset-btn {
       return App.imgTag(photoId, className, !!useFull);
     }
     var src = useFull ? 'photos/' + photoId + '.jpg' : 'photos/' + photoId + '-thumb.webp';
-    var remote = 'https://cozumel-island-days-december.fishone.chatgpt.site/' + src;
+    var remote = 'https://thefishone.github.io/cozumel-december-2026/' + src;
     return (
       '<img src="' + esc(src) + '" alt="' + esc(photoId) + '" class="' + esc(className || '') +
       '" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src=\'' + esc(remote) + '\';}">'
@@ -15851,7 +15472,7 @@ html[data-theme="dark"] .fx-reset-btn {
     }
 
     return (
-      '<button type="button" class="hero-weather-chip" data-action="jump-weather" aria-label="View full Cozumel weather and marine forecast">' +
+      '<button type="button" class="hero-weather-chip" data-action="jump-weather" aria-label="Jump to daily island schedule with day-by-day weather">' +
         '<span class="hero-weather-top">' +
           '<span class="hero-weather-main">' +
             '<span class="hero-weather-icon" aria-hidden="true">' + esc(icon) + '</span>' +
@@ -15859,7 +15480,7 @@ html[data-theme="dark"] .fx-reset-btn {
             '<span class="hero-weather-cond">Cozumel \u00b7 ' + esc(condition) + '</span>' +
             '<span class="hero-weather-status' + statusClass + '">' + esc(statusLabel) + '</span>' +
           '</span>' +
-          '<span class="hero-weather-cta">Forecast \u2193</span>' +
+          '<span class="hero-weather-cta">Daily Plan \u2193</span>' +
         '</span>' +
         '<span class="hero-weather-meta">' +
           '<span class="hero-weather-stat"><span aria-hidden="true">\uD83C\uDF0A</span> ' + esc(fmtTemp(seaTempF)) + ' reef water</span>' +
@@ -15970,10 +15591,10 @@ html[data-theme="dark"] .fx-reset-btn {
 
     var navItems = [
       { href: '#map-section-root', label: 'Map' },
-      { href: '#weather-root', label: 'Weather' },
       { href: '#planner-root', label: 'Week Plan' },
       { href: '#wishlist-root', label: 'Wish List' },
       { href: '#elcielo-root', label: 'El Cielo' },
+      { href: '#music-root', label: 'Live Music' },
       { href: '#toolkit-root', label: 'Toolkit' },
       { href: '#memories-root', label: 'Memories' }
     ];
@@ -16155,9 +15776,9 @@ html[data-theme="dark"] .fx-reset-btn {
           App.openBuccanosMenu();
         }
       } else if (action === 'jump-weather') {
-        var weatherSec = document.getElementById('weather-root');
-        if (weatherSec) {
-          weatherSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var dailySec = document.getElementById('planner-root');
+        if (dailySec) {
+          dailySec.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }
     });
@@ -16606,7 +16227,8 @@ html[data-theme="dark"] .fx-reset-btn {
     'coconuts': 'Coconuts',
     'punta-morena': 'Punta Morena',
     'isla-pasion': 'Isla Pasión',
-    'san-miguel': 'San Miguel Town'
+    'san-miguel': 'San Miguel Town',
+    'wet-wendys': "Wet Wendy's"
   };
 
   var WHATSAPP_PRESET_BY_STOP = {
@@ -16616,7 +16238,8 @@ html[data-theme="dark"] .fx-reset-btn {
     'coconuts': 'friday-east-side',
     'punta-sur': 'tuesday-punta-sur',
     'welcome-to-miami': 'tuesday-punta-sur',
-    'san-miguel': 'downtown-san-miguel'
+    'san-miguel': 'downtown-san-miguel',
+    'wet-wendys': 'downtown-san-miguel'
   };
 
   var ISLAND_DAY_META = [
@@ -16777,8 +16400,10 @@ html[data-theme="dark"] .fx-reset-btn {
     if (
       id === 'buccanos' ||
       id === 'san-miguel' ||
+      id === 'wet-wendys' ||
       cat.indexOf('dining') !== -1 ||
-      cat.indexOf('town') !== -1
+      cat.indexOf('town') !== -1 ||
+      cat.indexOf('music') !== -1
     ) {
       return 'dining';
     }
@@ -18736,7 +18361,6 @@ html[data-theme="dark"] .fx-reset-btn {
           (metaBits.length ? '<span class="pl-wx-focus-meta">' + esc(metaBits.join(" · ")) + "</span>" : "") +
           (!day.isTravelDay ? renderBoatWindPillHtml(fc) : "") +
         "</div>" +
-        '<button type="button" class="pl-wx-jump-btn" data-scroll-target="weather-root">Full Forecast ↑</button>' +
       "</div>"
     );
   }
@@ -18749,14 +18373,12 @@ html[data-theme="dark"] .fx-reset-btn {
       return (
         '<div class="pl-overview-wx-row">' +
           miniHtml +
-          '<button type="button" class="pl-wx-jump-link" data-scroll-target="weather-root">Full Forecast ↑</button>' +
         "</div>"
       );
     }
     return (
       '<div class="pl-overview-wx-row">' +
         miniHtml +
-        '<button type="button" class="pl-wx-jump-link" data-scroll-target="weather-root">Full Forecast ↑</button>' +
       "</div>" +
       '<div class="pl-overview-wx-boat">' +
         renderBoatWindPillHtml(fc) +
@@ -19736,7 +19358,36 @@ html[data-theme="dark"] .fx-reset-btn {
             ? '<div class="pl-evening-column">' + renderBuccanosEveningCardHtml(day.fixedEvening) + "</div>"
             : "") +
         "</div>" +
+        renderWetWendysMiniStripHtml(day.dayNum) +
       "</div>"
+    );
+  }
+
+  function getWetWendysShowsForDay(dayNum) {
+    var ww = getData().wetWendysMusic;
+    var shows = ww && Array.isArray(ww.shows) ? ww.shows : [];
+    var out = [];
+    for (var i = 0; i < shows.length; i++) {
+      if (Number(shows[i].dayNum) === Number(dayNum)) {
+        out.push(shows[i]);
+      }
+    }
+    return out;
+  }
+
+  function renderWetWendysMiniStripHtml(dayNum) {
+    var shows = getWetWendysShowsForDay(dayNum);
+    if (!shows.length) return "";
+    var summaryParts = [];
+    for (var i = 0; i < shows.length; i++) {
+      summaryParts.push(shows[i].artist + " (" + (shows[i].shortTime || shows[i].time) + ")");
+    }
+    return (
+      '<button type="button" class="pl-ww-music-chip" data-scroll-target="music-root" title="View full Wet Wendy\'s live music schedule">' +
+        '<span class="pl-ww-music-icon" aria-hidden="true">🎵</span>' +
+        '<span class="pl-ww-music-text"><strong>Wet Wendy\'s:</strong> ' + esc(summaryParts.join(" · ")) + "</span>" +
+        '<span class="pl-ww-music-arrow" aria-hidden="true">↓</span>' +
+      "</button>"
     );
   }
 
@@ -19887,6 +19538,7 @@ html[data-theme="dark"] .fx-reset-btn {
             daytimeBlockHtml +
             moveDropCtaHtml +
             eveningHtml +
+            renderWetWendysMiniStripHtml(day.dayNum) +
           "</div>" +
           '<button type="button" class="pl-overview-open-btn" data-overview-day="' + day.dayNum + '">' +
             "Open Day Details →" +
@@ -21071,7 +20723,7 @@ html[data-theme="dark"] .fx-reset-btn {
     if (data.tripMeta && data.tripMeta.remotePhotoBase) {
       return data.tripMeta.remotePhotoBase;
     }
-    return 'https://cozumel-island-days-december.fishone.chatgpt.site/photos/';
+    return 'https://thefishone.github.io/cozumel-december-2026/photos/';
   }
 
   function getAllPhotos() {
@@ -21527,7 +21179,7 @@ html[data-theme="dark"] .fx-reset-btn {
         '<div class="container">' +
           '<div class="toolkit-header">' +
             '<div>' +
-              '<div class="section-eyebrow">04 / COZUMEL CONCIERGE &amp; QUICK INFO</div>' +
+              '<div class="section-eyebrow">05 / COZUMEL CONCIERGE &amp; QUICK INFO</div>' +
               '<h2 class="section-title">Peso Converter &amp; Island Quick Info</h2>' +
               '<p class="toolkit-subtitle">Live MXN &#8644; USD conversion, December climate at a glance, Starlink &amp; cash notes, and local emergency numbers.</p>' +
             '</div>' +
@@ -21840,7 +21492,7 @@ html[data-theme="dark"] .fx-reset-btn {
         '<div class="container">' +
           '<div class="memories-header">' +
             '<div>' +
-              '<div class="section-eyebrow">05 / ISLAND MEMORIES</div>' +
+              '<div class="section-eyebrow">06 / ISLAND MEMORIES</div>' +
               '<h2 class="section-title">Cozumel Through the Years</h2>' +
               '<p class="toolkit-subtitle">All ' + counts.all + ' island moments in one unified gallery &mdash; tap any frame to open the full uncropped photograph.</p>' +
             '</div>' +
@@ -22115,11 +21767,204 @@ html[data-theme="dark"] .fx-reset-btn {
   }
 
   /* ------------------------------------------------------------------------
+     SECTION 04: WET WENDY'S LIVE MUSIC SCHEDULE (#music-root)
+     ------------------------------------------------------------------------ */
+
+  function renderWetWendysMusic(state) {
+    var root = document.getElementById('music-root');
+    if (!root) return;
+
+    var data = getData();
+    var ww = data.wetWendysMusic;
+    if (!ww || !Array.isArray(ww.shows) || !ww.shows.length) {
+      root.innerHTML = '';
+      return;
+    }
+
+    var st = state || getState();
+    var activities = Array.isArray(data.activities) ? data.activities : [];
+    var days = Array.isArray(data.days) ? data.days : [];
+
+    // Group verified shows by dayNum (23..30) so multi-set days like Dec 24 appear together on one clean card
+    var dayNums = [23, 24, 25, 26, 27, 28, 29, 30];
+    var showsByDay = {};
+    for (var s = 0; s < ww.shows.length; s++) {
+      var sh = ww.shows[s];
+      var dn = Number(sh.dayNum);
+      if (!showsByDay[dn]) showsByDay[dn] = [];
+      showsByDay[dn].push(sh);
+    }
+
+    // Map per-day full downtown/island calendar links
+    var allMusicByDay = {};
+    var allMusicDays = Array.isArray(ww.allMusicDays) ? ww.allMusicDays : [];
+    for (var m = 0; m < allMusicDays.length; m++) {
+      allMusicByDay[Number(allMusicDays[m].dayNum)] = allMusicDays[m];
+    }
+
+    var cardsHtml = '';
+    for (var i = 0; i < dayNums.length; i++) {
+      var dayNum = dayNums[i];
+      var dayShows = showsByDay[dayNum] || [];
+      if (!dayShows.length) continue;
+
+      var dayObj = null;
+      for (var d = 0; d < days.length; d++) {
+        if (days[d] && Number(days[d].dayNum) === dayNum) {
+          dayObj = days[d];
+          break;
+        }
+      }
+
+      var schedAct = getScheduledActivityForDay(dayNum, st, activities);
+      var contextTag = '';
+      if (dayNum === 23) {
+        contextTag = 'Arrival Night · Welcome to Cozumel';
+      } else if (dayNum === 30) {
+        contextTag = 'Departure Day (if staying late)';
+      } else if (dayNum === 24) {
+        contextTag = '🔒 7:00 PM Buccanos Dinner';
+      } else if (schedAct) {
+        contextTag = 'Daytime: ' + (schedAct.shortLabel || schedAct.title);
+      } else {
+        contextTag = 'Open Island Day';
+      }
+
+      var isSalsa = false;
+      var setsHtml = '';
+      for (var j = 0; j < dayShows.length; j++) {
+        var gig = dayShows[j];
+        if (gig.highlight && gig.highlight.toLowerCase().indexOf('salsa') !== -1) {
+          isSalsa = true;
+        }
+        setsHtml +=
+          '<div class="ww-set-row">' +
+            '<div class="ww-set-top">' +
+              '<span class="ww-set-time">' + esc(gig.time) + ' EST</span>' +
+              (gig.genre ? '<span class="ww-genre-pill">' + esc(gig.genre) + '</span>' : '') +
+            '</div>' +
+            '<div class="ww-set-artist-row">' +
+              (gig.artistUrl
+                ? '<a class="ww-artist-link" href="' + esc(gig.artistUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(gig.artist) + ' &#8599;</a>'
+                : '<span class="ww-artist-name">' + esc(gig.artist) + '</span>') +
+            '</div>' +
+            (gig.highlight ? '<span class="ww-highlight-note">' + esc(gig.highlight) + '</span>' : '') +
+          '</div>';
+      }
+
+      var cardCls = 'ww-day-card';
+      if (isSalsa) cardCls += ' ww-day-card--salsa';
+      if (dayNum === 24) cardCls += ' ww-day-card--xmas';
+
+      var dayCal = allMusicByDay[dayNum];
+      var dayCalFooterHtml = '';
+      if (dayCal && dayCal.url) {
+        dayCalFooterHtml =
+          '<a class="ww-card-all-link" href="' + esc(dayCal.url) + '" target="_blank" rel="noopener noreferrer">' +
+            'All downtown shows Dec ' + dayNum + (dayCal.showCount ? ' (' + dayCal.showCount + ')' : '') + ' &#8599;' +
+          '</a>';
+      }
+
+      cardsHtml +=
+        '<article class="' + cardCls + '">' +
+          '<div class="ww-card-head">' +
+            '<div class="ww-card-date">' +
+              '<span class="ww-card-dow">' + esc(dayObj ? dayObj.dowFull : dayShows[0].dowShort) + '</span>' +
+              '<span class="ww-card-num">Dec ' + dayNum + '</span>' +
+            '</div>' +
+            '<span class="ww-context-pill">' + esc(contextTag) + '</span>' +
+          '</div>' +
+          '<div class="ww-sets-stack">' + setsHtml + '</div>' +
+          dayCalFooterHtml +
+        '</article>';
+    }
+
+    var allMusicBarHtml = '';
+    if (ww.calendarUrl) {
+      var jumpPillsHtml = '';
+      for (var p = 0; p < allMusicDays.length; p++) {
+        var md = allMusicDays[p];
+        jumpPillsHtml +=
+          '<a class="ww-day-jump-pill" href="' + esc(md.url) + '" target="_blank" rel="noopener noreferrer">' +
+            '<span>' + esc(md.label) + '</span>' +
+            (md.showCount ? '<span class="ww-day-jump-count">' + esc(String(md.showCount)) + '</span>' : '') +
+          '</a>';
+      }
+      allMusicBarHtml =
+        '<div class="ww-all-music-bar">' +
+          '<div class="ww-all-music-top">' +
+            '<div class="ww-all-music-copy">' +
+              '<h3 class="ww-all-music-title">🎸 ' + esc(ww.allMusicTitle || 'All Live Music Downtown & Around Cozumel · Dec 23–30') + '</h3>' +
+              '<p class="ww-all-music-desc">' + esc(ww.allMusicSummary || 'View every live band playing across downtown San Miguel & Cozumel during our trip on CozumelMusic.com.') + '</p>' +
+            '</div>' +
+            '<a class="ww-action-btn ww-action-btn--primary" href="' + esc(ww.calendarUrl) + '" target="_blank" rel="noopener noreferrer">Open Full Dec 23–30 Calendar &#8599;</a>' +
+          '</div>' +
+          (jumpPillsHtml
+            ? '<div class="ww-day-jump-wrap">' +
+                '<span class="ww-day-jump-label">Jump straight to any night:</span>' +
+                '<div class="ww-day-jump-pills">' + jumpPillsHtml + '</div>' +
+              '</div>'
+            : '') +
+        '</div>';
+    }
+
+    root.innerHTML =
+      '<div class="section-shell ww-section">' +
+        '<div class="container">' +
+          '<div class="ww-header">' +
+            '<div class="ww-header-copy">' +
+              '<div class="section-eyebrow">04 / LIVE MUSIC · DOWNTOWN SAN MIGUEL</div>' +
+              '<h2 class="section-title">Wet Wendy\'s &amp; Downtown Live Music</h2>' +
+              '<p class="toolkit-subtitle">Night-by-night bands at Wet Wendy\'s Margarita House for <strong>Dec 23–30, 2026</strong> — plus one-tap access to every live show happening across downtown San Miguel &amp; Cozumel that week.</p>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="ww-venue-banner">' +
+            '<div class="ww-venue-info">' +
+              '<div class="ww-venue-title-row">' +
+                '<span class="ww-venue-icon" aria-hidden="true">🎵</span>' +
+                '<h3 class="ww-venue-name">' + esc(ww.venue) + '</h3>' +
+              '</div>' +
+              '<p class="ww-venue-meta">' + esc(ww.address) + '</p>' +
+              '<p class="ww-venue-hours">' + esc(ww.hours) + ' &middot; Phone: <a href="' + esc(ww.telHref) + '">' + esc(ww.phone) + '</a></p>' +
+            '</div>' +
+            '<div class="ww-venue-actions">' +
+              (ww.calendarUrl
+                ? '<a class="ww-action-btn ww-action-btn--primary" href="' + esc(ww.calendarUrl) + '" target="_blank" rel="noopener noreferrer">All Downtown Live Music (Dec 23–30) &#8599;</a>'
+                : '') +
+              '<a class="ww-action-btn" href="' + esc(ww.scheduleUrl) + '" target="_blank" rel="noopener noreferrer">Wet Wendy\'s Schedule &#8599;</a>' +
+              '<a class="ww-action-btn" href="' + esc(ww.websiteUrl) + '" target="_blank" rel="noopener noreferrer">Wet Wendy\'s Site &#8599;</a>' +
+              '<button type="button" class="ww-action-btn" data-ww-map-stop="' + esc(ww.mapStopId || 'wet-wendys') + '">Show on Map</button>' +
+              '<a class="ww-action-btn" href="' + esc(ww.mapsUrl) + '" target="_blank" rel="noopener noreferrer">Google Maps &#8599;</a>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="ww-grid">' + cardsHtml + '</div>' +
+
+          allMusicBarHtml +
+
+          '<p class="ww-source-note">' + esc(ww.sourceNote) + '</p>' +
+        '</div>' +
+      '</div>';
+
+    var mapBtn = root.querySelector('[data-ww-map-stop]');
+    if (mapBtn) {
+      mapBtn.addEventListener('click', function () {
+        var stopId = mapBtn.getAttribute('data-ww-map-stop');
+        if (stopId && typeof App.scrollToMapStop === 'function') {
+          App.scrollToMapStop(stopId);
+        }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Bootstrapping & Reactive Store Subscription
      ------------------------------------------------------------------------ */
 
   function init() {
     var state = getState();
+    renderWetWendysMusic(state);
     mountToolkit();
     renderMemoriesGallery();
     renderPrintSheet(state);
@@ -22127,6 +21972,7 @@ html[data-theme="dark"] .fx-reset-btn {
     var store = getStore();
     if (store && typeof store.subscribe === 'function') {
       store.subscribe(function (nextState) {
+        renderWetWendysMusic(nextState);
         updateToolkitFromState(nextState);
         renderPrintSheet(nextState);
       });
